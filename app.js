@@ -1,4 +1,4 @@
-/* Rutina Gym 2027 - V1 Frontend Logic */
+/* Rutina Gym 2027 - V1.0.1 Frontend Logic */
 (function () {
   'use strict';
 
@@ -113,7 +113,6 @@
     dolorFilter: 'Todas',
     syncStatus: API.isConfigured() ? 'idle' : 'offline',
     soundOn: true,
-    // Timestamp-based timer (survives iPhone screen lock!)
     timer: {
       visible: false,
       mode: 'rest', // rest | stopwatch | interval
@@ -124,8 +123,7 @@
       endAt: null,
       swStartAt: null,
       swElapsed: 0,
-      // interval fields
-      ivPhase: 'work', // work | rest
+      ivPhase: 'work',
       ivRound: 1,
       ivTotalRounds: 6,
       ivWork: 30,
@@ -273,7 +271,10 @@
   // ---------- Header & Sync Badge ----------
   function updateHeader() {
     $('#appTitle').textContent = (state.data.config && state.data.config.titulo_app) || 'Rutina Gym 2027';
-    $('#appSubtitle').textContent = (state.data.config && state.data.config.subtitulo_perfil) || 'Torso / Pierna';
+    // Quita subtítulo si quedara cacheado en un index.html anterior
+    const subEl = $('#appSubtitle');
+    if (subEl) subEl.remove();
+
     const badge = $('#syncBadge');
     const txt = $('#syncText');
     const qLen = API.getQueue().length;
@@ -329,7 +330,6 @@
       return;
     }
     try {
-      // Flush pending writes first so remote never overwrites unsent workouts
       if (API.getQueue().length) {
         const flushed = await API.flushQueue();
         if (flushed.remaining > 0) {
@@ -564,7 +564,6 @@
     $('#ftPlus15').classList.toggle('hidden', state.timer.mode === 'stopwatch');
     $('#ftToggle').textContent = state.timer.running ? 'Pausar' : 'Seguir';
 
-    // Update expanded modal ring if open
     const ringTime = $('#modalTimerTime');
     if (ringTime) {
       ringTime.textContent = v.text;
@@ -838,15 +837,9 @@
 
       <div class="card" style="box-shadow:none; background:var(--surface-2);">
         <h3 style="margin:0 0 8px; font-size:14px;">Preferencias de perfil</h3>
-        <div class="cardio-grid">
-          <div class="field">
-            <label>Título</label>
-            <input id="setTitle" type="text" value="${esc(cfg.titulo_app || 'Rutina Gym 2027')}" />
-          </div>
-          <div class="field">
-            <label>Subtítulo</label>
-            <input id="setSubtitle" type="text" value="${esc(cfg.subtitulo_perfil || 'Torso / Pierna')}" />
-          </div>
+        <div class="field">
+          <label>Título de la app</label>
+          <input id="setTitle" type="text" value="${esc(cfg.titulo_app || 'Rutina Gym 2027')}" />
         </div>
         <div class="cardio-grid">
           <div class="field">
@@ -933,14 +926,13 @@
         const nextCfg = {
           ...state.data.config,
           titulo_app: $('#setTitle', root).value.trim() || 'Rutina Gym 2027',
-          subtitulo_perfil: $('#setSubtitle', root).value.trim() || 'Torso / Pierna',
+          subtitulo_perfil: '',
           unidad: $('#setUnit', root).value,
           tema_default: $('#setTheme', root).value,
           zonas_dolor: zones
         };
         state.data.config = nextCfg;
         persistData();
-        // Sync active drafts' pain zones list without losing recorded values
         Object.values(state.drafts).forEach((d) => {
           zones.forEach((z) => {
             if (!d.dolor.some((p) => p.zona === z)) {
@@ -1036,7 +1028,7 @@
         if (!s.done && (s.kg === '' && s.reps === '')) return;
         const kgNum = toNum(s.kg);
         seriesRows.push({
-          id_sesion: '', // filled below
+          id_sesion: '',
           fecha,
           semana,
           dia: day === 'Libre' && draft.tituloLibre ? `Libre · ${draft.tituloLibre}` : day,
@@ -1095,12 +1087,10 @@
     state.data.dolor = [...state.data.dolor, ...dolorRows];
     persistData();
 
-    // Clear draft for this day so next session starts clean with updated weights
     delete state.drafts[day];
     state.expandedCompleted.clear();
     persistDrafts();
 
-    // Enqueue sync to Google Sheets
     if (API.isConfigured()) {
       API.enqueue({
         action: 'saveSession',
@@ -1213,7 +1203,6 @@
           : 'No hay ejercicios activos en este día. Podés sumar uno abajo o desde Editar Rutina.'}
       </div>`;
 
-    // Cardio multi-ítem HTML
     const cardioHtml = draft.cardio.length ? draft.cardio.map((c, ci) => {
       const rpeHint = window.RPE_CARDIO_HINTS[Number(c.rpe)] || '';
       return `
@@ -1281,7 +1270,6 @@
 
     const totalCardioMin = draft.cardio.reduce((sum, c) => sum + (Number(c.duracion_min) || 0), 0);
 
-    // Semáforo de Dolor multi-zona (ALWAYS AT BOTTOM, after Cardio!)
     const maxPain = draft.dolor.length ? Math.max(...draft.dolor.map((p) => Number(p.nivel) || 0)) : 0;
     const worstZoneObj = draft.dolor.find((p) => (Number(p.nivel) || 0) === maxPain);
     const worstCls = painClass(maxPain, gm);
@@ -1318,7 +1306,6 @@
 
       <button class="btn dashed" id="addExTodayBtn" type="button">+ Sumar ejercicio solo hoy</button>
 
-      <!-- Cardio multi-ítem -->
       <div class="card">
         <div class="section-head">
           <h3>Cardio / Aeróbico ${totalCardioMin ? `<span class="badge blue">${totalCardioMin} min</span>` : ''}</h3>
@@ -1327,7 +1314,6 @@
         ${cardioHtml}
       </div>
 
-      <!-- Semáforo de Dolor multi-zona (al final de todo, después de Cardio) -->
       <div class="card">
         <div class="section-head">
           <h3>Semáforo de dolor (0–10)</h3>
@@ -1383,7 +1369,6 @@
       <p class="save-note">Se guarda en tu celular al instante y se sincroniza con tu Google Sheet cuando haya señal.</p>
     `;
 
-    // Bind events
     container.querySelectorAll('[data-day]').forEach((b) => {
       b.onclick = () => { state.activeDay = b.dataset.day; state.activePainZone = null; render(); };
     });
@@ -1469,7 +1454,6 @@
 
     $('#addExTodayBtn').onclick = () => openAddExerciseTodayModal(draft);
 
-    // Cardio events
     $('#addCardioBtn').onclick = () => {
       draft.cardio.push({ tipo: 'Continuo', actividad: 'Bici fija', duracion_min: 10, nivel: '', rondas: 5, trabajo_seg: 30, pausa_seg: 30, rpe: 5, nota: '' });
       persistDrafts();
@@ -1498,7 +1482,6 @@
       };
     });
 
-    // Pain events
     container.querySelectorAll('[data-pain-chip]').forEach((b) => {
       b.onclick = () => {
         state.activePainZone = state.activePainZone === b.dataset.painChip ? null : b.dataset.painChip;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rutina-gym-2027-v1.0.0';
+const CACHE_NAME = 'rutina-gym-2027-v1.0.1';
 const APP_ASSETS = [
   './',
   './index.html',

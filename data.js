@@ -9,7 +9,7 @@ window.DEFAULT_SEED = {
     "regla_dolor_max": 2,
     "dias_plan": 4,
     "titulo_app": "Rutina Gym 2027",
-    "subtitulo_perfil": "Torso / Pierna",
+    "subtitulo_perfil": "",
     "nota_regla_principal": "Dolor máx. tolerable 0–2/10 (sin dolor punzante). Dejar ≥24 h entre kinesiología y Tren Superior.",
     "schema_version": "1.0"
   },
@@ -430,7 +430,7 @@ window.DEFAULT_SEED = {
     },
     {
       "id_sesion": "SES-S1-D2",
-      "fecha": "",
+      "fecha": "2026-12-30",
       "semana": 1,
       "dia": "Día 2",
       "ejercicio": "Prensa de piernas",
@@ -445,7 +445,7 @@ window.DEFAULT_SEED = {
     },
     {
       "id_sesion": "SES-S1-D2",
-      "fecha": "",
+      "fecha": "2026-12-30",
       "semana": 1,
       "dia": "Día 2",
       "ejercicio": "Sentadilla Split o V-Squat (Estocadas)",
@@ -460,7 +460,7 @@ window.DEFAULT_SEED = {
     },
     {
       "id_sesion": "SES-S1-D2",
-      "fecha": "",
+      "fecha": "2026-12-30",
       "semana": 1,
       "dia": "Día 2",
       "ejercicio": "Sillón de cuádriceps",
@@ -483,8 +483,8 @@ window.DEFAULT_SEED = {
       "actividad": "Elíptico (sin brazos)",
       "duracion_min": 15,
       "nivel_detalle": "Nivel 3",
-      "rpe": 9,
-      "nota": "Costó al final"
+      "rpe": 6,
+      "nota": "Cansancio muscular en piernas/glúteos al final; sin dificultad para hablar"
     }
   ],
   "dolor": []
